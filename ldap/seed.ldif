@@ -1,0 +1,85 @@
+dn: ou=people,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=roles,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: organizationalUnit
+ou: roles
+
+dn: uid=user1,ou=people,dc=bionicpro,dc=corp
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+cn: User One
+sn: One
+givenName: User
+uid: user1
+mail: user1@example.com
+userPassword: password123
+
+dn: uid=user2,ou=people,dc=bionicpro,dc=corp
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+cn: User Two
+sn: Two
+givenName: User
+uid: user2
+mail: user2@example.com
+userPassword: password123
+
+dn: uid=admin1,ou=people,dc=bionicpro,dc=corp
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+cn: Admin One
+sn: One
+givenName: Admin
+uid: admin1
+mail: admin1@example.com
+userPassword: admin123
+
+dn: uid=prothetic1,ou=people,dc=bionicpro,dc=corp
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+cn: Prothetic One
+sn: One
+givenName: Prothetic
+uid: prothetic1
+mail: prothetic1@example.com
+userPassword: prothetic123
+
+dn: cn=user,ou=roles,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: groupOfNames
+cn: user
+member: uid=user1,ou=people,dc=bionicpro,dc=corp
+member: uid=user2,ou=people,dc=bionicpro,dc=corp
+member: uid=prothetic1,ou=people,dc=bionicpro,dc=corp
+
+dn: cn=administrator,ou=roles,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: groupOfNames
+cn: administrator
+member: uid=admin1,ou=people,dc=bionicpro,dc=corp
+
+dn: cn=prothetic_user,ou=roles,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: groupOfNames
+cn: prothetic_user
+member: uid=prothetic1,ou=people,dc=bionicpro,dc=corp
+
+dn: cn=de_user,ou=roles,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: groupOfNames
+cn: de_user
+member: uid=user2,ou=people,dc=bionicpro,dc=corp
+
+dn: cn=by_user,ou=roles,dc=bionicpro,dc=corp
+objectClass: top
+objectClass: groupOfNames
+cn: by_user
+member: uid=user1,ou=people,dc=bionicpro,dc=corp

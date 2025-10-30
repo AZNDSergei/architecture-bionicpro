@@ -1,31 +1,33 @@
-# Build stage
-FROM node:16-alpine as build
 
+FROM node:18-alpine AS build
 WORKDIR /app
-
-# Copy package files
-COPY package.json package-lock.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Copy source code
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
 
-# Build the app
+
+ARG REACT_APP_API_URL=http://localhost:8000
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
 RUN npm run build
 
-# Production stage
-FROM nginx:alpine
 
-# Copy built assets from build stage
-COPY --from=build /app/build /usr/share/nginx/html
+FROM nginx:1.27-alpine
+WORKDIR /usr/share/nginx/html
+COPY --from=build /app/build .  
 
-# Copy nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN printf 'server {\n\
+  listen 80;\n\
+  server_name _;\n\
+  root /usr/share/nginx/html;\n\
+\n\
+  # добавим mime-types\n\
+  include /etc/nginx/mime.types;\n\
+  default_type application/octet-stream;\n\
+\n\
+  location / {\n\
+    try_files $uri $uri/ /index.html;\n\
+  }\n\
+}\n' > /etc/nginx/conf.d/default.conf
 
-# Expose port
-EXPOSE 3000
-
-# Start nginx
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 80
+CMD ["nginx","-g","daemon off;"]

@@ -1,0 +1,48 @@
+@startuml
+title Вход пользователя через Яндекс ID (OAuth2) в Keycloak
+
+actor User as U
+participant "Client App (OIDC)" as C
+participant "Keycloak (Realm: reports-realm)" as KC
+participant "Yandex OAuth2" as YX
+participant "Keycloak DB" as DB
+
+== Начало аутентификации ==
+U -> C : Нажимает "Войти через Яндекс"
+C -> KC : redirect /auth?client_id=bionicpro-auth&response_type=code
+KC -> U : Страница выбора провайдера (Yandex)
+U -> KC : Выбирает "Yandex"
+
+== Перенаправление на Яндекс ==
+KC -> YX : GET /authorize\nclient_id, redirect_uri, scope=login:info login:email
+YX -> U : Форма логина Яндекса
+U -> YX : Ввод логина/пароля, подтверждение доступа
+YX -> KC : redirect_uri?code=<auth_code>
+
+== Получение токена ==
+KC -> YX : POST /token\n(client_id, client_secret, code)
+YX --> KC : { access_token, token_type, expires_in }
+
+== Получение данных пользователя ==
+KC -> YX : GET /info?format=json\nAuthorization: OAuth <access_token>
+YX --> KC : { "id": "123456", "login": "ivan.petrov", "default_email": "ivan@yandex.ru", ... }
+
+== Первичная обработка ==
+KC -> KC : Создаёт BrokeredIdentityContext\nuserId = id\nusername = login\nemail = default_email
+KC -> KC : Проверяет существование пользователя в Realm
+alt Пользователь не найден
+    KC -> KC : Инициирует "First Broker Login" flow
+    KC -> U : Показывает экран подтверждения профиля
+    U -> KC : Подтверждает (или обновляет) данные профиля
+    KC -> DB : Создаёт нового пользователя
+else Пользователь найден
+    KC -> DB : Обновляет метаданные/связывает учётку
+end
+
+== Финализация ==
+KC -> C : redirect back\ncode=<oidc_code>
+C -> KC : POST /token\n(client_id, client_secret, code)
+KC --> C : { id_token, access_token, refresh_token }
+C -> U : Пользователь авторизован
+
+@enduml
